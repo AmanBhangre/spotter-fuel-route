@@ -22,9 +22,16 @@ class Route:
     lons: np.ndarray
 
 
-def get_route(start: tuple[float, float], finish: tuple[float, float]) -> tuple[Route, bool]:
-    """Return (route, served_from_cache). `start`/`finish` are (lat, lon)."""
-    key = "osrm:%.5f,%.5f;%.5f,%.5f" % (*start, *finish)
+def get_routes(
+    start: tuple[float, float], finish: tuple[float, float], alternatives: bool = False
+) -> tuple[list[Route], bool]:
+    """Return (routes, served_from_cache). `start`/`finish` are (lat, lon).
+
+    One HTTP call either way. With `alternatives`, OSRM adds up to 2 other reasonable
+    routes to the same response (often 0 or 1 on long trips); routes[0] is always the
+    fastest.
+    """
+    key = "osrm:%s:%.5f,%.5f;%.5f,%.5f" % ("alt" if alternatives else "one", *start, *finish)
     cached = cache.get(key)
     if cached is not None:
         return cached, True
@@ -36,7 +43,12 @@ def get_route(start: tuple[float, float], finish: tuple[float, float]) -> tuple[
     try:
         resp = requests.get(
             url,
-            params={"overview": "full", "geometries": "geojson", "steps": "false", "alternatives": "false"},
+            params={
+                "overview": "full",
+                "geometries": "geojson",
+                "steps": "false",
+                "alternatives": "3" if alternatives else "false",
+            },
             headers={"User-Agent": cfg["USER_AGENT"]},
             timeout=cfg["HTTP_TIMEOUT_SECONDS"],
         )
@@ -49,14 +61,17 @@ def get_route(start: tuple[float, float], finish: tuple[float, float]) -> tuple[
         message = payload.get("message") or payload.get("code") or f"HTTP {resp.status_code}"
         raise RoutingError(f"No drivable route found between these locations ({message}).", status=422)
 
-    best = payload["routes"][0]
-    coords = np.asarray(best["geometry"]["coordinates"], dtype=float)  # [[lon, lat], ...]
-    route = Route(
-        distance_miles=best["distance"] / METERS_PER_MILE,
-        duration_hours=best["duration"] / 3600,
-        lats=coords[:, 1],
-        lons=coords[:, 0],
-    )
-    cache.set(key, route)
-    logger.info("OSRM route fetched: %.0f mi, %d vertices", route.distance_miles, len(coords))
-    return route, False
+    routes = []
+    for r in payload["routes"]:
+        coords = np.asarray(r["geometry"]["coordinates"], dtype=float)  # [[lon, lat], ...]
+        routes.append(
+            Route(
+                distance_miles=r["distance"] / METERS_PER_MILE,
+                duration_hours=r["duration"] / 3600,
+                lats=coords[:, 1],
+                lons=coords[:, 0],
+            )
+        )
+    cache.set(key, routes)
+    logger.info("OSRM: %d route(s), fastest %.0f mi", len(routes), routes[0].distance_miles)
+    return routes, False

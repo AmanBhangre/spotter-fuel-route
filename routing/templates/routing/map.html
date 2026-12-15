@@ -32,6 +32,7 @@
   <form method="get">
     <input name="start" placeholder="Start, e.g. Dallas, TX" value="{{ params.start|default:'' }}" required>
     <input name="finish" placeholder="Finish, e.g. Denver, CO" value="{{ params.finish|default:'' }}" required>
+    <label class="muted"><input type="checkbox" name="compare_routes" value="true"{% if params.compare_routes %} checked{% endif %}> Compare alternative routes, pick cheapest fuel</label>
     <button type="submit">Plan route</button>
   </form>
   {% if error %}<div class="error">{{ error }}</div>{% endif %}
@@ -42,6 +43,11 @@
       <div class="stat"><b>{{ plan.summary.number_of_fuel_stops }}</b><span>fuel stops</span></div>
       <div class="stat"><b>{{ plan.summary.total_gallons_purchased }} gal</b><span>purchased</span></div>
     </div>
+    {% if plan.route_comparison %}
+      <p class="muted">Routes compared:{% for r in plan.route_comparison %}<br>
+        {% if r.chosen %}<b>{% endif %}Option {{ r.option }}: {{ r.distance_miles }} mi, {{ r.duration_hours }} h,
+        {% if r.error %}not possible{% else %}${{ r.total_fuel_cost|floatformat:2 }}{% endif %}{% if r.chosen %} (chosen)</b>{% endif %}{% endfor %}</p>
+    {% endif %}
     <ol>
       {% for s in plan.fuel_stops %}
         <li><b>{{ s.station.name }}</b><br>

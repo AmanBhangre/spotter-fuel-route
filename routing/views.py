@@ -41,12 +41,24 @@ def _params(request) -> dict:
             raise RoutingError(f"'{name}' must be between {lo:g} and {hi:g}.")
         return value
 
+    def flag(name):
+        raw = data.get(name, False)
+        if isinstance(raw, bool):
+            return raw
+        value = str(raw).strip().lower()
+        if value in ("", "0", "false", "no", "off"):
+            return False
+        if value in ("1", "true", "yes", "on"):
+            return True
+        raise RoutingError(f"'{name}' must be true or false.")
+
     return {
         "start": str(data.get("start", "")),
         "finish": str(data.get("finish", "")),
         "start_fuel_percent": number("start_fuel_percent", 100, 0, 100),
         "corridor_miles": number("corridor_miles", 10, 0.5, 50),
         "stop_penalty": number("stop_penalty", 5, 0, 100),
+        "compare_routes": flag("compare_routes"),
     }
 
 
@@ -63,7 +75,8 @@ def route_plan(request):
         logger.exception("Unexpected error planning route")
         return JsonResponse({"error": "Internal server error."}, status=500)
 
-    result["map"]["html_url"] = request.build_absolute_uri(reverse("route-map") + "?" + urlencode(params))
+    query = {k: v for k, v in params.items() if k != "compare_routes" or v}  # keep default URLs short
+    result["map"]["html_url"] = request.build_absolute_uri(reverse("route-map") + "?" + urlencode(query))
     return JsonResponse(result)
 
 

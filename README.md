@@ -48,6 +48,7 @@ Run the tests with `python manage.py test routing`.
 | `start_fuel_percent` | `100` | How full the tank is at the start (0–100) |
 | `stop_penalty` | `5` | Planning cost in USD per stop, never added to the reported cost (see below). `0` = pure cheapest plan |
 | `corridor_miles` | `10` | How far from the route line a station may be |
+| `compare_routes` | `false` | Optional. Also ask OSRM for alternative routes (same single call) and use the one with the cheapest fuel plan. See below |
 
 Response (abridged):
 
@@ -81,6 +82,15 @@ Response (abridged):
   },
   "meta": {"routing_api_calls": 1, "stations_in_corridor": 232, "routing_ms": 1370.7, "compute_ms": 113.9, ...}
 }
+```
+
+With `compare_routes=true` the response also has a `route_comparison` list:
+
+```jsonc
+"route_comparison": [
+  {"option": 1, "chosen": false, "distance_miles": 2810.5, "duration_hours": 50.26, "extra_hours_vs_fastest": 0.0,  "total_fuel_cost": 705.67, "number_of_fuel_stops": 6},
+  {"option": 2, "chosen": true,  "distance_miles": 2810.4, "duration_hours": 50.41, "extra_hours_vs_fastest": 0.16, "total_fuel_cost": 688.79, "number_of_fuel_stops": 5}
+]
 ```
 
 Errors return `{"error": "..."}` with `400` (bad input), `422` (no drivable route, or a gap between
@@ -141,6 +151,20 @@ Correctness is tested three ways: hand-worked cases, agreement with a textbook g
 reference on 1,500 random instances (no penalty), and agreement with an exhaustive search
 on 300 random instances with penalties, with each plan replayed to check the tank never runs
 dry or overflows.
+
+**6. Optional: comparing routes (`compare_routes=true`).** By default the API does what the
+task describes: it takes the fastest route and picks the cheapest stops *along* it. With
+`compare_routes=true` it asks OSRM for alternatives in the **same single request**
+(`alternatives=3`), plans fuel on each route, and returns the one with the lowest fuel cost
+(by the same rule as stop selection, ties going to the faster route). OSRM's alternatives are
+near-equally fast roads, not fuel-aware detours, and on many trips there are none, so this
+finds savings when they exist without making extra calls:
+
+| Route | Fastest route | Cheapest alternative |
+|---|---|---|
+| New York → Los Angeles | $705.67, 6 stops (I-80) | **$688.79**, 5 stops (I-70/I-44/I-40), +10 min |
+| Chicago → Miami | **$241.13**, 3 stops | $262.81, +1.25 h, so the fastest is kept |
+| Dallas → Denver | **$79.50**, 1 stop | $110.56, +0.6 h, so the fastest is kept |
 
 ## Performance
 

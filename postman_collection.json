@@ -3,7 +3,12 @@
     "name": "Fuel Route Planner",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [{ "key": "base", "value": "http://localhost:8000" }],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8000"
+    }
+  ],
   "item": [
     {
       "name": "New York -> Los Angeles",
@@ -11,11 +16,23 @@
         "method": "GET",
         "url": {
           "raw": "{{base}}/api/route/?start=New York, NY&finish=Los Angeles, CA",
-          "host": ["{{base}}"],
-          "path": ["api", "route", ""],
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
           "query": [
-            { "key": "start", "value": "New York, NY" },
-            { "key": "finish", "value": "Los Angeles, CA" }
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
           ]
         }
       }
@@ -24,9 +41,27 @@
       "name": "Dallas -> Denver (POST JSON)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"start\": \"Dallas, TX\",\n  \"finish\": \"Denver, CO\"\n}" },
-        "url": { "raw": "{{base}}/api/route/", "host": ["{{base}}"], "path": ["api", "route", ""] }
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Dallas, TX\",\n  \"finish\": \"Denver, CO\"\n}"
+        },
+        "url": {
+          "raw": "{{base}}/api/route/",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ]
+        }
       }
     },
     {
@@ -35,12 +70,58 @@
         "method": "GET",
         "url": {
           "raw": "{{base}}/api/route/?start=Chicago, IL&finish=Miami, FL&stop_penalty=0",
-          "host": ["{{base}}"],
-          "path": ["api", "route", ""],
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
           "query": [
-            { "key": "start", "value": "Chicago, IL" },
-            { "key": "finish", "value": "Miami, FL" },
-            { "key": "stop_penalty", "value": "0" }
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Miami, FL"
+            },
+            {
+              "key": "stop_penalty",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "New York -> Los Angeles, compare alternative routes",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base}}/api/route/?start=New York, NY&finish=Los Angeles, CA&compare_routes=true",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            },
+            {
+              "key": "compare_routes",
+              "value": "true"
+            }
           ]
         }
       }
@@ -51,12 +132,27 @@
         "method": "GET",
         "url": {
           "raw": "{{base}}/api/route/?start=47.6062,-122.3321&finish=42.3601,-71.0589&start_fuel_percent=0",
-          "host": ["{{base}}"],
-          "path": ["api", "route", ""],
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
           "query": [
-            { "key": "start", "value": "47.6062,-122.3321" },
-            { "key": "finish", "value": "42.3601,-71.0589" },
-            { "key": "start_fuel_percent", "value": "0" }
+            {
+              "key": "start",
+              "value": "47.6062,-122.3321"
+            },
+            {
+              "key": "finish",
+              "value": "42.3601,-71.0589"
+            },
+            {
+              "key": "start_fuel_percent",
+              "value": "0"
+            }
           ]
         }
       }
@@ -67,11 +163,23 @@
         "method": "GET",
         "url": {
           "raw": "{{base}}/api/route/?start=Honolulu, HI&finish=Dallas, TX",
-          "host": ["{{base}}"],
-          "path": ["api", "route", ""],
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
           "query": [
-            { "key": "start", "value": "Honolulu, HI" },
-            { "key": "finish", "value": "Dallas, TX" }
+            {
+              "key": "start",
+              "value": "Honolulu, HI"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            }
           ]
         }
       }
@@ -82,11 +190,24 @@
         "method": "GET",
         "url": {
           "raw": "{{base}}/api/route/map/?start=New York, NY&finish=Los Angeles, CA",
-          "host": ["{{base}}"],
-          "path": ["api", "route", "map", ""],
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            "map",
+            ""
+          ],
           "query": [
-            { "key": "start", "value": "New York, NY" },
-            { "key": "finish", "value": "Los Angeles, CA" }
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
           ]
         }
       }
